@@ -42,20 +42,62 @@ export default function Enquiry() {
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
-    const payload = Object.fromEntries(new FormData(form).entries());
+    const raw = Object.fromEntries(new FormData(form).entries());
+
+    if (process.env.NEXT_PUBLIC_STATIC_EXPORT === "true") {
+      const webhook = process.env.NEXT_PUBLIC_ENQUIRY_WEBHOOK_URL;
+      if (!webhook) {
+        setStatus({ kind: "unconfigured" });
+        return;
+      }
+      if (typeof raw.website === "string" && raw.website.trim()) {
+        setStatus({ kind: "sent" });
+        form.reset();
+        return;
+      }
+      const name = typeof raw.name === "string" ? raw.name.trim() : "";
+      const email = typeof raw.email === "string" ? raw.email.trim() : "";
+      const message = typeof raw.message === "string" ? raw.message.trim() : "";
+      const fields: Record<string, string> = {};
+      if (name.length < 2) fields.name = "Please tell us your name.";
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fields.email = "Please enter a valid email address.";
+      if (message.length < 10) fields.message = "Please describe your project in a sentence or two.";
+      if (Object.keys(fields).length) {
+        setStatus({ kind: "invalid", fields });
+        return;
+      }
+      setStatus({ kind: "sending" });
+      try {
+        const res = await fetch(webhook, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ ...raw, source: "dupro-website", submittedAt: new Date().toISOString() }),
+        });
+        if (res.ok) {
+          setStatus({ kind: "sent" });
+          form.reset();
+        } else {
+          setStatus({ kind: "error" });
+        }
+      } catch {
+        setStatus({ kind: "error" });
+      }
+      return;
+    }
+
     setStatus({ kind: "sending" });
     try {
       const res = await fetch("/api/enquiry", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(raw),
       });
       const json = await res.json().catch(() => ({}));
       if (res.ok && json.ok) {
         setStatus({ kind: "sent" });
         form.reset();
       } else if (res.status === 422) setStatus({ kind: "invalid", fields: json.fields ?? {} });
-      else if (res.status === 503) setStatus({ kind: "unconfigured" });
+      else if (res.status === 503 || res.status === 404 || res.status === 405) setStatus({ kind: "unconfigured" });
       else setStatus({ kind: "error" });
     } catch {
       setStatus({ kind: "error" });

@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     locale: "en_IN",
   },
   twitter: { card: "summary_large_image", title, description, images: ["/images/slide-1.jpg"] },
-  icons: { apple: "/apple-touch-icon.png" },
+  icons: { apple: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/apple-touch-icon.png` },
 };
 
 export const viewport: Viewport = {

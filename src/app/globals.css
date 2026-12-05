@@ -1,0 +1,277 @@
+@import "tailwindcss";
+@import "lenis/dist/lenis.css";
+
+/*
+  Dupro design tokens.
+  Gold + teal are sampled from the Dupro logo (the identity). Charcoal / umber /
+  stone are the warm neutrals already used on duproconsultants.com.
+*/
+@theme {
+  --color-ink: #120f0d;
+  --color-char: #1c1714;
+  --color-umber: #2b2320;
+  --color-earth: #65534c;
+  --color-concrete: #8d8681;
+  --color-stone: #b4aca8;
+  --color-sand: #e6ddd1;
+  --color-bone: #f3eee7;
+  --color-gold: #d8ad4f;
+  --color-gold-deep: #b98f33;
+  --color-teal: #60a4a1;
+  --color-blueprint: #0b191d;
+
+  --font-display: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-mulish), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --font-serif: var(--font-cormorant), ui-serif, Georgia, serif;
+  --font-script: var(--font-pinyon), cursive;
+  --color-rust: #5a2412;
+  --color-rust-deep: #2a110a;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html {
+  background: var(--color-ink);
+  color-scheme: dark;
+}
+
+body {
+  background: var(--color-ink);
+  color: var(--color-bone);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-gold);
+  color: var(--color-ink);
+}
+
+/* Fine-pointer devices get the custom cursor */
+@media (hover: hover) and (pointer: fine) {
+  html.has-cursor,
+  html.has-cursor a,
+  html.has-cursor button {
+    cursor: none;
+  }
+  html.has-cursor input,
+  html.has-cursor textarea,
+  html.has-cursor select {
+    cursor: text;
+  }
+}
+
+.font-display {
+  font-feature-settings: "ss01", "kern";
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+/* Architectural drafting grid */
+.arch-grid {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.055) 1px, transparent 1px);
+  background-size: calc(100% / 12) 25vh;
+}
+.arch-grid-dark {
+  background-image:
+    linear-gradient(to right, rgb(18 15 13 / 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(18 15 13 / 0.07) 1px, transparent 1px);
+  background-size: calc(100% / 12) 25vh;
+}
+.blueprint-grid {
+  background-color: var(--color-blueprint);
+  background-image:
+    linear-gradient(rgb(96 164 161 / 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(96 164 161 / 0.12) 1px, transparent 1px),
+    linear-gradient(rgb(96 164 161 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(96 164 161 / 0.05) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+}
+
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* Split-text masks */
+.line-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+.line-mask > span {
+  display: inline-block;
+  will-change: transform;
+}
+
+/* Form fields */
+.field {
+  position: relative;
+}
+.field input,
+.field textarea,
+.field select {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid rgb(243 238 231 / 0.25);
+  padding: 1.6rem 0 0.7rem;
+  font-size: 1.05rem;
+  color: var(--color-bone);
+  outline: none;
+  border-radius: 0;
+  transition: border-color 0.4s var(--ease-out-expo);
+}
+.field select option {
+  color: #120f0d;
+}
+.field label {
+  position: absolute;
+  left: 0;
+  top: 1.6rem;
+  font-size: 1.05rem;
+  color: rgb(243 238 231 / 0.55);
+  pointer-events: none;
+  transform-origin: left top;
+  transition:
+    transform 0.45s var(--ease-out-expo),
+    color 0.45s var(--ease-out-expo);
+}
+.field input:focus,
+.field textarea:focus,
+.field select:focus {
+  border-color: var(--color-gold);
+}
+.field input:focus + label,
+.field input:not(:placeholder-shown) + label,
+.field textarea:focus + label,
+.field textarea:not(:placeholder-shown) + label,
+.field select + label {
+  transform: translateY(-1.35rem) scale(0.72);
+  color: var(--color-gold);
+}
+.field input:focus-visible,
+.field textarea:focus-visible,
+.field select:focus-visible {
+  box-shadow: 0 1px 0 0 var(--color-gold);
+}
+
+/* Marquee */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee-track {
+  animation: marquee 48s linear infinite;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 3px;
+}
+
+/* ── Glass navigation ─────────────────────────────────────────── */
+.glass-nav {
+  position: relative;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.04));
+  border: 1px solid rgb(255 255 255 / 0.16);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    inset 0 -1px 0 rgb(255 255 255 / 0.04),
+    0 12px 40px -16px rgb(0 0 0 / 0.45);
+  -webkit-backdrop-filter: blur(16px) saturate(165%);
+  backdrop-filter: blur(16px) saturate(165%);
+  transition:
+    background-color 0.5s var(--ease-out-expo),
+    box-shadow 0.5s var(--ease-out-expo);
+  background-color: rgb(12 16 26 / 0.12);
+  isolation: isolate;
+}
+/* specular sheen along the top edge */
+.glass-nav::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(120% 140% at 50% -40%, rgb(255 255 255 / 0.18), transparent 55%);
+  z-index: -1;
+}
+/* once scrolled over content (incl. light sections) add a smoky tint for legibility */
+.glass-nav.is-scrolled {
+  background-color: rgb(12 14 22 / 0.5);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    0 18px 50px -18px rgb(0 0 0 / 0.6);
+}
+.glass-pill {
+  background: rgb(255 255 255 / 0.12);
+  border: 1px solid rgb(255 255 255 / 0.14);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18);
+}
+.glass-button {
+  background: rgb(255 255 255 / 0.08);
+  border: 1px solid rgb(255 255 255 / 0.22);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2);
+  transition:
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    color 0.35s ease;
+}
+.glass-button:hover {
+  background: rgb(255 255 255 / 0.16);
+  border-color: rgb(216 173 79 / 0.8);
+  color: var(--color-gold);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-nav,
+  .glass-nav.is-scrolled {
+    background: rgb(18 20 28 / 0.88);
+  }
+}
+@keyframes nav-in {
+  from {
+    opacity: 0;
+    transform: translateY(-24px);
+  }
+}
+.nav-enter {
+  animation: nav-in 0.9s var(--ease-out-expo) backwards 0.2s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-enter {
+    animation: none;
+  }
+}
